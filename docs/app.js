@@ -28,6 +28,7 @@ function render(){
  const saved=watch(),has=saved.includes(stock)
  main.innerHTML+='<button id="star">'+(has?'★ Listemden çıkar':'☆ İzleme listeme ekle')+'</button><br><br>'
  $('#star').onclick=()=>{try{localStorage.setItem('fp:watch',JSON.stringify(has?saved.filter(x=>x!==stock):[...saved,stock]));render()}catch{alert('Tarayıcı kaydına izin verilmiyor.')}}
+ if(stock==='ASELS')main.innerHTML+=aselsan();
  let values=[];try{values=JSON.parse(localStorage.getItem(stock))||[]}catch{}
  main.innerHTML+='<section><div class="row wrap"><h2>Değerleme senaryosu</h2>'+link(tv(stock),'Fiyat ve grafik')+link(tv(stock)+'financials-overview/','Finansallar')+link(tv(stock)+'forecast/','Analist tahminleri')+'</div><p>Son dört çeyrek verilerini girin. Girdiler bu tarayıcıda saklanır. Sanayi şirketleri için basit F/K modeli. Banka ve holdinglerde kullanmayın.</p>'+fields(['Fiyat (₺)','Hisse başına kâr (₺)','Emsal F/K','Satış büyümesi (%)','Net borç / FAVÖK','Net marj (%)'],values)+'</section>'
  calc((p,e,k,g,d,m)=>{
@@ -36,6 +37,7 @@ function render(){
  const v=e*k,items=[[g>0,g>0?'Satışlar büyüdü.':'Satışlar büyümedi.'],[d<2,d<2?'Net borç FAVÖK’ün iki katının altında.':'Net borç FAVÖK’ün en az iki katı.'],[m>0,m>0?'Net marj pozitif.':'Net marj sıfır veya negatif.']]
  return cards([['Düşük çarpan (−%20)',money(v*.8)],['Model adil değeri',money(v)],['Yüksek çarpan (+%20)',money(v*1.2)]])+'<p>Hisse başına kâr × emsal F/K. Fiyata göre fark %'+((v/p-1)*100).toFixed(1)+'. Bu aralık çarpan duyarlılığını gösterir.</p><h2>Kural tabanlı rapor</h2>'+['Riskler','Güçlü yönler'].map((t,i)=>'<b>'+t+'</b><p>'+(items.filter(x=>+x[0]===i).map(x=>x[1]).join(' ')||'Bu ölçütlerde bulgu yok.')+'</p>').join('')+'<small>FAVÖK pozitif olmalıdır. Eşikler sektöre göre değişebilir.</small>'
  })
+ pricePanel(stock)
  }else if(page===4){
  const saved=watch()
  main.innerHTML+='<section><p>Bu tarayıcıda kayıtlı '+saved.length+' hisse · Hisse ekranından ekleyebilir veya çıkarabilirsin.</p>'+(saved.length?list(saved.length,saved.map(c=>[c,stocks[c]||'BIST'])):'<a href="#hisseler">İlk hisseni seç →</a>')+'</section>'
@@ -59,7 +61,7 @@ function render(){
  main.innerHTML+='<div class="grid"><section><div class="row wrap"><h2>Temettü projeksiyonu</h2><div>'+[5,10,20].map(y=>'<button data-y="'+y+'" onclick="draw('+y+')">'+y+'Y</button>').join(' ')+'</div></div><div id="plot"></div><div class="row wrap"><small>Örnek · Aylık 500 ₺ katkı · %5 net verim<br>Yıl sonunda katkı ve yeniden yatırım</small><button class="primary" onclick="location.hash=\'temettu\'">Planımı oluştur →</button></div></section><aside><div class="row"><h2>Hisseler</h2><a href="#hisseler">Tümü →</a></div>'+list(6)+'</aside></div><br><section><div class="row"><h2>SPK başvuruları</h2><a href="#arz">Tümü →</a></div><p>Başvuru tarihleri · Son kontrol '+new Date(spk.time).toLocaleString('tr-TR')+'</p>'+rows(4)+'</section>'
  draw(10)
  }
- tick();window.scrollTo(0,0)
+ if(page===0)main.insertAdjacentHTML('afterbegin','<article class="row wrap"><div><small>Finansal inceleme · 2026 / 9 ay</small><b>ASELS · Kâr büyümesi satışları geçti</b></div><a href="#ASELS">Raporu incele →</a></article><br>');tick();window.scrollTo(0,0)
 }
 function tick(){$('#clock').textContent='İstanbul  •  '+new Date().toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'medium',timeStyle:'short'})}
 $('form').onsubmit=e=>{e.preventDefault();let c=$('form input').value.trim().toUpperCase();if(/^[A-Z][A-Z0-9]{1,11}$/.test(c))location.hash=c;else alert('Örnek hisse kodu THYAO')}
